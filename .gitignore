@@ -1,97 +1,108 @@
-# =========================
-# .NET / Build
-# =========================
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
 
-[Dd]ebug/
-[Dd]ebugPublic/
-[Rr]elease/
-[Rr]eleases/
-x64/
-x86/
-[Aa][Rr][Mm]/
-[Aa][Rr][Mm]64/
-bld/
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
-artifacts/
+.DS_Store
+Thumbs.db
+Desktop.ini
 
-# NuGet
-*.nupkg
-*.snupkg
 
-# .NET
-project.lock.json
-project.fragment.lock.json
+# ==========================================
+# EDITORS & IDEs
+# ==========================================
 
-# =========================
 # Visual Studio
-# =========================
-
 .vs/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 
-# =========================
-# VS Code
-# =========================
+# Visual Studio Code
+.vscode/*
+!.vscode/extensions.json
 
-.vscode/
+# JetBrains Rider / IntelliJ
+.idea/
 
-# =========================
-# Node / React
-# =========================
+# Vim
+*.swp
+*.swo
+
+
+# ==========================================
+# NODE.JS / REACT / VITE
+# ==========================================
 
 node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# Logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
-# Build output
-dist/
-build/
-
-# =========================
-# Environment / Secrets
-# =========================
-
+# Local environment files
 .env
 .env.*
 !.env.example
+!.env.*.example
 
-# =========================
-# Test / Coverage
-# =========================
+# TypeScript
+*.tsbuildinfo
 
+
+# ==========================================
+# ASP.NET CORE / .NET
+# ==========================================
+
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio publish output
+publish/
+artifacts/
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# Test results
 TestResults/
-Coverage/
+[Tt]est[Rr]esult*/
+*.coverage
+*.coveragexml
+
+# ASP.NET Core local settings
+appsettings.*.local.json
+secrets.json
+
+
+# ==========================================
+# TESTING / COVERAGE
+# ==========================================
+
 coverage/
+.nyc_output/
 
-# =========================
-# OS
-# =========================
+# Playwright
+playwright-report/
+test-results/
 
-.DS_Store
-Thumbs.db
 
-# =========================
-# Temporary files
-# =========================
+# ==========================================
+# LOCAL / TEMPORARY FILES
+# ==========================================
 
-~$*
-*~
+*.local
 *.tmp
 *.temp
-
-# =========================
-# Logs
-# =========================
-
-*.log
-*.binlog
-/.vs/Foodfolio.slnx/v18/.suo
-/.vs/Foodfolio.slnx/v18/DocumentLayout.json
+*.bak
+*.old

@@ -4,7 +4,15 @@ import { apiUrl } from "../services/api";
 
 type Item = { foodId: number; foodName: string; unit: string; quantity: number; category: string };
 function monday(date: Date) { const value = new Date(date); const day = value.getDay() || 7; value.setDate(value.getDate() - day + 1); value.setHours(0, 0, 0, 0); return value; }
-function key(date: Date) { return date.toISOString().slice(0, 10); }
+// Kalenderdaten sind lokale Daten und dürfen beim Erzeugen des API-Parameters
+// nicht in UTC umgerechnet werden. Sonst wird z. B. Montag 00:00 in Deutschland
+// zu Sonntag 23:00 UTC und die Wochen überlappen sich.
+function key(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function ShoppingList() {
   const [week, setWeek] = useState(() => monday(new Date()));
@@ -18,10 +26,12 @@ function ShoppingList() {
   const itemKey = (item: Item) => item.foodId + ":" + item.unit;
 
   useEffect(() => {
-    fetch(apiUrl("/api/shopping-list?from=" + key(week) + "&to=" + key(end)))
+    const controller = new AbortController();
+    fetch(apiUrl("/api/shopping-list?from=" + key(week) + "&to=" + key(end)), { signal: controller.signal })
       .then(response => response.ok ? response.json() : Promise.reject(new Error("Einkaufszettel konnte nicht geladen werden.")))
       .then(setItems)
-      .catch(e => setError(e instanceof Error ? e.message : "Einkaufszettel konnte nicht geladen werden."));
+      .catch(e => { if (e.name !== "AbortError") setError(e instanceof Error ? e.message : "Einkaufszettel konnte nicht geladen werden."); });
+    return () => controller.abort();
   }, [week, end]);
 
   const grouped = useMemo(() => items.reduce<Record<string, Item[]>>((groups, item) => { (groups[item.category] ??= []).push(item); return groups; }, {}), [items]);
