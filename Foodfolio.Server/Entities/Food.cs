@@ -9,6 +9,8 @@ namespace Foodfolio.Server.Entities
         public string Name { get; set; } = string.Empty;
 
         public string? BrandName { get; set; }
+        public string? ImageUrl { get; set; }
+        public string? Category { get; set; }
 
         public decimal Calories { get; set; }
         public decimal Protein { get; set; }

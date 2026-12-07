@@ -84,6 +84,8 @@ namespace Foodfolio.Server.Controllers
 
             existingFood.Name = food.Name;
             existingFood.BrandName = food.BrandName;
+            existingFood.ImageUrl = food.ImageUrl;
+            existingFood.Category = food.Category;
             existingFood.Calories = food.Calories;
             existingFood.Protein = food.Protein;
             existingFood.Carbohydrates = food.Carbohydrates;
@@ -91,13 +93,28 @@ namespace Foodfolio.Server.Controllers
             existingFood.ReferenceAmount = food.ReferenceAmount;
             existingFood.ReferenceUnit = food.ReferenceUnit;
 
-            _context.Units.RemoveRange(existingFood.Units);
+            var incomingUnitIds = food.Units.Where(unit => unit.Id > 0).Select(unit => unit.Id).ToHashSet();
+            var removableUnits = existingFood.Units
+                .Where(unit => !incomingUnitIds.Contains(unit.Id))
+                .Where(unit => !_context.MealPlanItems.Any(item => item.UnitId == unit.Id));
+            _context.Units.RemoveRange(removableUnits);
             foreach (var unit in food.Units)
             {
                 if (string.IsNullOrWhiteSpace(unit.Name) || unit.Value <= 0)
                     return BadRequest("Optionale Units benötigen einen Namen und einen positiven Gewichtswert.");
 
-                existingFood.Units.Add(new Unit { Name = unit.Name, Value = unit.Value });
+                var existingUnit = unit.Id > 0
+                    ? existingFood.Units.FirstOrDefault(current => current.Id == unit.Id)
+                    : null;
+                if (existingUnit != null)
+                {
+                    existingUnit.Name = unit.Name;
+                    existingUnit.Value = unit.Value;
+                }
+                else
+                {
+                    existingFood.Units.Add(new Unit { Name = unit.Name, Value = unit.Value });
+                }
             }
 
             await _context.SaveChangesAsync();

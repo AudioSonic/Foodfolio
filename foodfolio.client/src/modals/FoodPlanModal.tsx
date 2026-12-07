@@ -4,18 +4,18 @@ import type { Unit } from "../types/Unit";
 import "./FoodPlanModal.css";
 import { apiUrl } from "../services/api";
 
-type Props = { onClose: () => void; onSave: (foodId: number, quantity: number, unitId: number) => void };
+type Props = { onClose: () => void; onSave: (foodId: number, quantity: number, unitId: number) => void; initialFood?: Food };
 
-export default function FoodPlanModal({ onClose, onSave }: Props) {
+export default function FoodPlanModal({ onClose, onSave, initialFood }: Props) {
   const [foods, setFoods] = useState<Food[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [foodId, setFoodId] = useState(0);
+  const [foodId, setFoodId] = useState(initialFood?.id ?? 0);
   const [quantity, setQuantity] = useState("");
   const [unitId, setUnitId] = useState(0);
 
   useEffect(() => {
     Promise.all([fetch(apiUrl("/api/foods")).then(response => response.json()), fetch(apiUrl("/api/units")).then(response => response.json())])
-      .then(([loadedFoods, loadedUnits]) => { setFoods(loadedFoods); setUnits(loadedUnits); if (loadedFoods[0]) setFoodId(loadedFoods[0].id); });
+      .then(([loadedFoods, loadedUnits]) => { setFoods(loadedFoods); setUnits(loadedUnits); if (!initialFood && loadedFoods[0]) setFoodId(loadedFoods[0].id); });
   }, []);
 
   const food = foods.find(item => item.id === foodId);

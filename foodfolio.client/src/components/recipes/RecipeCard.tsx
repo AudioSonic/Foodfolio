@@ -18,7 +18,7 @@ function RecipeCard({recipe, onSelect}: RecipeCardProps) {
 
   return (
     <div className="recipe-card" draggable onDragStart={handleDragStart} onClick={() => onSelect?.(recipe)} role={onSelect ? "button" : undefined} tabIndex={onSelect ? 0 : undefined} onKeyDown={event => { if (onSelect && (event.key === "Enter" || event.key === " ")) onSelect(recipe); }}>
-      <img src={recipe.imageUrl} alt="" />
+      {recipe.imageUrl && <img src={recipe.imageUrl} alt="" />}
       <div className="recipe-card-information">
         <div className="recipe-card-header">
           <span className="recipe-card-title">{recipe.name}</span>

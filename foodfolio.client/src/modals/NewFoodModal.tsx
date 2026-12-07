@@ -15,6 +15,9 @@ type NewFoodModalProps = {
 function NewFoodModal({ onClose, onCreateFood, food, onUpdateFood }: NewFoodModalProps) {
     const [name, setName] = useState(food?.name ?? "");
     const [brandName, setBrandName] = useState(food?.brandName ?? "");
+    const [imageUrl, setImageUrl] = useState(food?.imageUrl ?? "");
+    const [category, setCategory] = useState(food?.category ?? "");
+    const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
     const [referenceAmount, setReferenceAmount] = useState(food?.referenceAmount ?? 100);
     const [referenceUnit, setReferenceUnit] = useState(food?.referenceUnit ?? "g");
     const [units, setUnits] = useState<Unit[]>(food?.units ?? []);
@@ -28,6 +31,7 @@ function NewFoodModal({ onClose, onCreateFood, food, onUpdateFood }: NewFoodModa
     const [saving, setSaving] = useState(false);
     
     useEffect(() => {
+        apiRequest<{ id: number; name: string }[]>("/api/categories").then(setCategories).catch(() => undefined);
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") {
                 onClose();
@@ -59,6 +63,8 @@ function NewFoodModal({ onClose, onCreateFood, food, onUpdateFood }: NewFoodModa
         const foodData: CreateFoodData = {
             name,
             brandName: brandName || undefined,
+            imageUrl: imageUrl || undefined,
+            category: category || undefined,
             calories: Number.parseFloat(calories) || 0,
             protein: Number.parseFloat(protein) || 0,
             carbohydrates: Number.parseFloat(carbs) || 0,
@@ -122,6 +128,19 @@ function NewFoodModal({ onClose, onCreateFood, food, onUpdateFood }: NewFoodModa
                                 onChange={(event) => setName(event.target.value)}
                                 placeholder="z. B. Hähnchenbrust"
                             />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="food-image-url">Bild-URL (optional)</label>
+                            <input id="food-image-url" type="url" value={imageUrl} onChange={event => setImageUrl(event.target.value)} placeholder="https://…" />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="food-category">Kategorie (optional)</label>
+                            <select id="food-category" value={category} onChange={event => setCategory(event.target.value)}>
+                                <option value="">Keine Kategorie</option>
+                                {categories.map(item => <option key={item.id} value={item.name}>{item.name}</option>)}
+                            </select>
                         </div>
 
                         <div className="form-group">

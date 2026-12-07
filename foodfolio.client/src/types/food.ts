@@ -4,6 +4,8 @@ export type Food = {
     id: number;
     name: string;
     brandName?: string;
+    imageUrl?: string;
+    category?: string;
     calories: number;
     protein: number;
     carbohydrates: number;
@@ -16,6 +18,8 @@ export type Food = {
 export type CreateFoodData = {
     name: string;
     brandName?: string;
+    imageUrl?: string;
+    category?: string;
     calories: number;
     protein: number;
     carbohydrates: number;

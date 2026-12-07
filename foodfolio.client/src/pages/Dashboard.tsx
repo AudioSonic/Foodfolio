@@ -7,6 +7,7 @@ import RecipeLibrary from "../components/recipes/RecipeLibrary";
 import ActiveDateSelect from "../components/ActiveDateSelect";
 
 import type { Recipe } from "../types/recipe";
+import type { Food } from "../types/food";
 import type { MealPlanItem, MealType } from "../types/MealPlan";
 
 import PortionSelector from "../modals/PortionSelector";
@@ -29,6 +30,7 @@ function Dashboard() {
     const [dailyPlan, setDailyPlan] = useState<MealPlanItem[]>([]);
     const [planError, setPlanError] = useState("");
     const [foodMealType, setFoodMealType] = useState<MealType | null>(null);
+    const [pendingFood, setPendingFood] = useState<Food | null>(null);
 
     const dateKey = getDateKey(activeDate);
     useEffect(() => {
@@ -44,6 +46,11 @@ function Dashboard() {
     function handleRecipeDrop(recipe: Recipe, mealType: MealType) {
         setPendingRecipe(recipe);
         setPendingMealType(mealType);
+    }
+
+    function handleFoodDrop(food: Food, mealType: MealType) {
+        setPendingFood(food);
+        setFoodMealType(mealType);
     }
 
     function handlePortionConfirm(amount: number) {
@@ -102,6 +109,7 @@ function Dashboard() {
             <MealsPerDay
                 dailyPlan={dailyPlan}
                 onRecipeDrop={handleRecipeDrop}
+                onFoodDrop={handleFoodDrop}
                 onRemoveItem={handleRemoveItem}
                 onEditItem={handleEditItem}
                 onAddFood={setFoodMealType}
@@ -122,12 +130,12 @@ function Dashboard() {
                 }}
             />
         )}
-        {foodMealType && <FoodPlanModal onClose={() => setFoodMealType(null)} onSave={(foodId, quantity, unitId) => {
+        {foodMealType && <FoodPlanModal initialFood={pendingFood ?? undefined} onClose={() => { setFoodMealType(null); setPendingFood(null); }} onSave={(foodId, quantity, unitId) => {
             fetch(apiUrl("/api/meal-plan"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: dateKey, mealType: foodMealType, entryType: "food", foodId, quantity, unitId }) })
                 .then(response => response.ok ? response.json() : Promise.reject(new Error("Das Lebensmittel konnte nicht eingeplant werden.")))
                 .then(() => fetch(apiUrl("/api/meal-plan?date=" + dateKey)))
                 .then(response => response.json())
-                .then(items => { setDailyPlan(items); setFoodMealType(null); })
+                .then(items => { setDailyPlan(items); setFoodMealType(null); setPendingFood(null); })
                 .catch(error => setPlanError(error instanceof Error ? error.message : "Das Lebensmittel konnte nicht eingeplant werden."));
         }} />}
 

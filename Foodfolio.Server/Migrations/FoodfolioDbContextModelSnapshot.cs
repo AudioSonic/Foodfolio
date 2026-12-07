@@ -76,7 +76,13 @@ namespace Foodfolio.Server.Migrations
                     b.Property<decimal>("Carbohydrates")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Category")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("Fat")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImageUrl")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")

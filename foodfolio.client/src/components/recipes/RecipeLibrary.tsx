@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import RecipeModal from "../../modals/RecipeModal";
 import RecipeDetailModal from "../../modals/RecipeDetailModal";
 import { apiRequest, ApiError } from "../../services/api";
+import FoodCard from "./FoodCard";
+import type { Food } from "../../types/food";
 
 type RecipeCategory = {
   id: number;
@@ -14,6 +16,7 @@ type RecipeCategory = {
 
 function RecipeLibrary() {
     const [recipeList, setRecipeList] = useState<Recipe[]>([]);
+  const [foodList, setFoodList] = useState<Food[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("Alle");
   const [categories, setCategories] = useState<RecipeCategory[]>([]);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
@@ -25,6 +28,10 @@ function RecipeLibrary() {
       setRecipeList(await apiRequest<Recipe[]>("/api/recipes"));
     } catch (error) { setError(error instanceof ApiError ? error.message : "Fehler beim Laden der Rezepte."); }
     finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    apiRequest<Food[]>("/api/foods").then(setFoodList).catch(error => setError(error instanceof ApiError ? error.message : "Fehler beim Laden der Lebensmittel."));
   }, []);
 
   useEffect(() => {
@@ -52,6 +59,7 @@ function RecipeLibrary() {
   const filteredList = selectedCategory === "Alle"
     ? recipeList
     : recipeList.filter(recipe => recipe.category === selectedCategory);
+  const filteredFoods = selectedCategory === "Alle" ? [] : foodList.filter(food => food.category === selectedCategory);
 
   return (
     <section className="food-selector">
@@ -81,6 +89,7 @@ function RecipeLibrary() {
         {loading ? <p>Rezepte werden geladen …</p> : filteredList.map(recipe =>
           <RecipeCard key={recipe.id} recipe={recipe} onSelect={setSelectedRecipe}/>
         )}
+        {filteredFoods.map(food => <FoodCard key={`food-${food.id}`} food={food} />)}
       {selectedRecipe && <RecipeDetailModal recipe={selectedRecipe} onClose={() => setSelectedRecipe(null)} onSaved={updated => { setRecipeList(current => current.map(item => item.id === updated.id ? updated : item)); setSelectedRecipe(updated); }} onDeleted={() => { setRecipeList(current => current.filter(item => item.id !== selectedRecipe.id)); setSelectedRecipe(null); }} />}
 
       </div>

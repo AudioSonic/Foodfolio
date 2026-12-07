@@ -1,5 +1,6 @@
 import "./MealTypeCard.css"
 import type { Recipe } from "../../types/recipe"
+import type { Food } from "../../types/food"
 import type { MealPlanItem } from "../../types/MealPlan"
 import { useState } from "react";
 
@@ -8,6 +9,7 @@ type MealTypeCardProps = {
     title: string;
     items: MealPlanItem[];
     onRecipeDrop: (recipe: Recipe) => void;
+    onFoodDrop: (food: Food) => void;
     onRemoveItem: (item: MealPlanItem) => void;
     onEditItem: (item: MealPlanItem) => void;
     onAddFood: () => void;
@@ -18,7 +20,7 @@ function MealTypeCard({
     title,
     items,
     onRecipeDrop,
-    onRemoveItem, onEditItem, onAddFood
+    onRemoveItem, onEditItem, onAddFood, onFoodDrop
 }: MealTypeCardProps) {
     const [isDragOver, setIsDragOver] = useState(false);
 
@@ -34,10 +36,10 @@ function MealTypeCard({
     function handleDrop(event: React.DragEvent<HTMLDivElement>) {
         event.preventDefault();
 
-        const recipeData = event.dataTransfer.getData("application/json");
-        const recipe: Recipe = JSON.parse(recipeData);
-
-        onRecipeDrop(recipe);
+        const data = JSON.parse(event.dataTransfer.getData("application/json"));
+        if (data.type === "food") onFoodDrop(data.food as Food);
+        else onRecipeDrop(data as Recipe);
+        setIsDragOver(false);
     }
 
     return (
@@ -78,7 +80,7 @@ function MealTypeCard({
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                 >
-                    <span>＋ Hier Rezept ablegen</span>
+                    <span>＋ Hier Rezept oder Lebensmittel ablegen</span>
                 </div>
                 <button type="button" onClick={onAddFood}>+ Lebensmittel</button>
             </div>
